@@ -1,76 +1,145 @@
-# VantomKernel — PixelOS for Redmi Note 10 Pro (`sweet`)
+# VantomKernel for Redmi Note 10 Pro (`sweet`)
 
-VantomKernel is a Linux 4.14 kernel build for the Redmi Note 10 Pro (`sweet`) running PixelOS `seventeen-qpr2`. It combines the PixelOS device kernel with BakaSU root management, a kernel-side SUSFS backport, and built-in NoMount support.
+VantomKernel is a custom kernel for the Redmi Note 10 Pro (`sweet`)
+running PixelOS `seventeen-qpr2`. It takes the PixelOS kernel and adds
+BakaSU root, SUSFS hiding features, and NoMount support, all in one
+flashable ZIP.
 
-This build is device and ROM specific. The installer checks for the `sweet` codename. Do not flash it on another device or treat it as a generic kernel for other ROMs.
+> [!WARNING]
+> This is built for one phone and one ROM: `sweet` on PixelOS
+> `seventeen-qpr2`. Please don't flash it on MIUI/HyperOS, another
+> Android version, or a different phone, even if the specs look similar.
 
-## Features
+## Is this the right kernel for you?
 
-### BakaSU root management
+Quick checklist before you download anything:
 
-[BakaSU](https://github.com/Baka-SU/BakaSU) provides kernel-based root access, per-app access profiles, and a module system based on metamodules. The kernel is built in SUSFS inline-hook mode for this non-GKI 4.14 device.
+- **Your phone:** Xiaomi Redmi Note 10 Pro, codename `sweet`
+- **Your ROM:** PixelOS `seventeen-qpr2` (Android 17)
+- **You want:** BakaSU root, SUSFS features, and NoMount in one package
 
-After flashing, install a [BakaSU Manager](https://github.com/Baka-SU/BakaSU/releases) compatible with the BakaSU driver included in the build. Root access and module management are controlled from the manager.
+If any of that doesn't match your setup, this isn't the build for you.
+The installer checks the codename, but it can't check everything, so
+please double-check your phone and ROM before you flash.
 
-### SUSFS kernel features
+## What you get
 
-This kernel includes a SUSFS kernel-4.14 backport and inline hooks adapted from [NonGKI_Kernel_Build_2nd](https://github.com/JackA1ltman/NonGKI_Kernel_Build_2nd). The enabled kernel options provide interfaces for:
+### Root with BakaSU
 
-- Hiding configured paths and mounts from selected process views.
-- Automatically registering selected KernelSU/BakaSU and bind mounts for SUSFS handling.
-- Returning configured file metadata through kstat spoofing.
-- Spoofing the reported kernel name and `/proc/cmdline` contents.
-- Hiding selected mapped files from process map interfaces.
-- Redirecting selected file opens and hiding BakaSU/SUSFS symbols from kallsyms.
+[BakaSU](https://github.com/Baka-SU/BakaSU) handles root access from
+inside the kernel. You get per-app root profiles and a module system
+built around metamodules, all managed from the BakaSU Manager app.
 
-These are kernel capabilities, not a guarantee that every application or integrity check will be bypassed. Results depend on the manager, its SUSFS configuration, the ROM, and the detection method used by an application.
+One heads-up: the ZIP only contains the kernel. After flashing, you'll
+still need the [BakaSU Manager](https://github.com/Baka-SU/BakaSU/releases)
+that matches the BakaSU version listed in the release notes.
 
-### NoMount VFS redirection
+### SUSFS hiding features
 
-[NoMount](https://github.com/maxsteeel/nomount) is compiled into the kernel. It provides VFS-level path redirection and virtual file injection without creating conventional mounts for those redirections.
+SUSFS helps keep root and module traces out of sight from apps that go
+looking for them. With the right setup in the manager, it can:
 
-The flashable kernel ZIP contains the kernel, not the NoMount userspace package. To use NoMount, install its [matching metamodule](https://github.com/maxsteeel/nomount/releases) through BakaSU Manager and follow NoMount's setup instructions. Check the NoMount version listed in the kernel release notes and use compatible userspace components. Module behavior can vary; verify essential modules after installation.
+- Hide selected file paths and mounts from apps
+- Spoof file details that apps can check
+- Spoof the kernel name and boot command line apps can read
+- Hide selected memory maps and redirect selected file access
 
-### Kernel configuration
+Just to be clear, this isn't a magic pass for every app or integrity
+check. What actually gets hidden depends on your manager settings, your
+modules, and how each app checks.
 
-The build enables BBR congestion control with `sch_fq`, sets the kernel tick rate to 300 Hz, and enables jump labels and power-efficient workqueues by default. These are compile-time settings; they do not promise a specific battery-life or performance improvement on every workload.
+### NoMount support
 
-## Compatibility
+[NoMount](https://github.com/maxsteeel/nomount) is built into the
+kernel. It lets modules redirect files without creating the usual
+mounts, which keeps things cleaner and harder to spot.
 
-| Item | Target |
-| --- | --- |
-| Device | Xiaomi Redmi Note 10 Pro, codename `sweet` |
-| ROM | PixelOS `seventeen-qpr2` |
-| Kernel base | PixelOS `android_kernel_xiaomi_sm6150`, Linux 4.14 |
-| Root implementation | BakaSU, SUSFS inline-hook mode |
-| NoMount | Built-in kernel subsystem; install its userspace metamodule separately |
+The kernel side is already included. If you want to use it, install the
+[NoMount metamodule](https://github.com/maxsteeel/nomount/releases)
+through BakaSU Manager and follow NoMount's setup guide. Use the version
+listed in the release notes, and give your important modules a quick
+check after you set it up.
 
-The build is not tested or maintained here for MIUI/HyperOS, other Android releases, or other devices. A shared chipset or similar device name does not establish compatibility.
+### Small tuning touches
 
-## Download and install
+The build also turns on a few sensible defaults: BBR, which helps
+network traffic behave better on busy connections, paired with the `fq`
+scheduler, a 300 Hz kernel tick rate, and a couple of behind-the-scenes
+efficiency options (jump labels and power-efficient workqueues).
 
-1. Download the latest ZIP from [Releases](../../releases), or download the ZIP artifact from a successful GitHub Actions run.
-2. Confirm the device is a Redmi Note 10 Pro with codename `sweet` and is running the intended PixelOS build.
-3. Keep a copy of the current boot image so you can restore it if the new kernel does not boot.
-4. Flash the ZIP from a compatible custom recovery and reboot.
-5. Install the compatible BakaSU Manager, then verify root access. Install the NoMount metamodule separately if you intend to use NoMount.
+These are set-and-forget choices, not promises. Your battery life and
+performance will still depend on your apps, your signal, and how you
+use the phone.
 
-The AnyKernel3 installer checks the device codename, splits the existing boot image, replaces the kernel image, and flashes the boot partition. It does not install a ROM, vendor image, recovery, or BakaSU Manager.
+## Before you flash
 
-If the device fails to boot, restore the saved boot image using recovery or fastboot before troubleshooting modules. For module-related boot issues, use the manager's module controls or recovery procedures documented by that module's maintainer.
+Take two minutes to get ready. It saves a lot of headaches later.
+
+1. **Back up your current boot image.** This is your way back if
+   anything goes wrong.
+2. **Download the latest ZIP** from
+   [Releases](https://github.com/AzeoLXC/openela-VantomKernel-KSU/releases)
+   and check the SHA-256 in the release notes matches your file.
+3. **Have the BakaSU Manager ready** so you can finish setup right
+   after rebooting.
+4. **Know your way into recovery.** Make sure you can reach your
+   custom recovery or fastboot if the phone doesn't boot.
+
+## How to install
+
+1. Confirm your phone is a Redmi Note 10 Pro (`sweet`) running
+   PixelOS `seventeen-qpr2`.
+2. Reboot into your custom recovery and flash the ZIP.
+3. Reboot, then install the matching BakaSU Manager.
+4. Open the manager and confirm root is working.
+5. Optional: install the NoMount metamodule if you plan to use it.
+
+That's it. The installer swaps the kernel inside your existing boot
+image and leaves the rest alone. It doesn't wipe your data, and it
+doesn't install a ROM, a vendor image, a recovery, or the manager app.
+
+Updating from an older VantomKernel build works the same way: flash the
+new ZIP, reboot, and check whether your BakaSU Manager still matches the
+version in the new release notes.
+
+## If something goes wrong
+
+Don't panic, and don't start flashing random files.
+
+- **Phone won't boot:** restore your backed-up boot image from
+  recovery or fastboot. That puts you back where you started.
+- **A module is acting up:** turn it off from BakaSU Manager, reboot,
+  and check whether the problem goes away before blaming the kernel.
+- **Root isn't showing up:** make sure your BakaSU Manager version
+  matches the BakaSU version in the release notes for the build you
+  flashed.
 
 ## Releases
 
-Each release contains one flashable kernel ZIP. The release notes state the target device and ROM, list the package SHA-256, kernel source and build commits, kernel release string, BakaSU, SUSFS, and NoMount versions, and Clang/LLVM revision when available, and repeat the install steps. The ZIP filename includes the build time in Jakarta time:
+New builds are published on the
+[Releases page](https://github.com/AzeoLXC/openela-VantomKernel-KSU/releases).
+Each release has one flashable ZIP, and the notes tell you exactly
+what's inside: the target phone and ROM, the package SHA-256, the
+kernel source and build commits, and the BakaSU, SUSFS, and NoMount
+versions, plus the install steps.
+
+ZIP names include the build date and time in Jakarta time, like this:
 
 ```text
 PixelOS-sweet-BakaSU-SuSFS-NoMount-YYYYMMDD_HHMM.zip
 ```
 
-## Project links
+## Credits and links
 
-- [PixelOS kernel source](https://github.com/PixelOS-Devices/android_kernel_xiaomi_sm6150)
-- [BakaSU and Manager releases](https://github.com/Baka-SU/BakaSU)
-- [NonGKI SUSFS patches and inline hooks](https://github.com/JackA1ltman/NonGKI_Kernel_Build_2nd)
-- [NoMount and its metamodule](https://github.com/maxsteeel/nomount)
-- [ZyCromerZ Clang](https://github.com/ZyCromerZ/Clang)
+VantomKernel stands on a lot of other people's work:
+
+- [PixelOS kernel source](https://github.com/PixelOS-Devices/android_kernel_xiaomi_sm6150),
+  the base this kernel is built from
+- [BakaSU](https://github.com/Baka-SU/BakaSU), for kernel root and the
+  manager app
+- [NonGKI Kernel Build](https://github.com/JackA1ltman/NonGKI_Kernel_Build_2nd),
+  for the SUSFS backport and inline hooks on this older kernel
+- [NoMount](https://github.com/maxsteeel/nomount), for mount-free file
+  redirection
+- [ZyCromerZ Clang](https://github.com/ZyCromerZ/Clang), the compiler
+  used to build each release
