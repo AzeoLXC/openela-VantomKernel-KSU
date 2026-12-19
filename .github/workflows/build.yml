@@ -31,7 +31,7 @@ jobs:
       - name: Fetch Upstream Metadata
         id: get_meta
         run: |
-          SHA=$(curl -fsSL "https://api.github.com/repos/PixelOS-Devices/android_kernel_xiaomi_sm6150/commits/seventeen" | jq -er '.sha')
+          SHA=$(curl -fsSL "https://api.github.com/repos/PixelOS-Devices/android_kernel_xiaomi_sm6150/commits/seventeen-qpr2" | jq -er '.sha')
           DATE=$(TZ=Asia/Jakarta date '+%Y%m%d_%H%M')
           TAG=$(TZ=Asia/Jakarta date '+%y%m%d.%H%M')
           echo "kernel_head=${SHA}" >> $GITHUB_OUTPUT
@@ -72,7 +72,7 @@ jobs:
 
       - name: Clone Kernel Source
         run: |
-          git clone --depth=1 -b seventeen https://github.com/PixelOS-Devices/android_kernel_xiaomi_sm6150.git kernel
+          git clone --depth=1 -b seventeen-qpr2 https://github.com/PixelOS-Devices/android_kernel_xiaomi_sm6150.git kernel
 
       - name: Setup BakaSU, SuSFS & NoMount
         run: |
@@ -203,7 +203,7 @@ jobs:
             TOOLCHAIN="ZyC Clang ${CLANG_VERSION} (LLVM commit unavailable)"
           fi
           KERNEL_SHORT="${KERNEL_HEAD:0:7}"
-          NOTES=$(printf "BakaSU + SuSFS + NoMount build for Redmi Note 10 Pro (sweet)\n\n- ROM: PixelOS seventeen (Android 17)\n- Kernel source: [PixelOS-Devices/android_kernel_xiaomi_sm6150@%s](https://github.com/PixelOS-Devices/android_kernel_xiaomi_sm6150/commit/%s)\n- Kernel version: %s\n- BakaSU: %s (version code %s)\n- SuSFS: %s (kernel-4.14 backport, inline hook)\n- NoMount: %s\n- Toolchain: %s" \
+          NOTES=$(printf "BakaSU + SuSFS + NoMount build for Redmi Note 10 Pro (sweet)\n\n- ROM: PixelOS seventeen-qpr2 (Android 17)\n- Kernel source: [PixelOS-Devices/android_kernel_xiaomi_sm6150@%s](https://github.com/PixelOS-Devices/android_kernel_xiaomi_sm6150/commit/%s)\n- Kernel version: %s\n- BakaSU: %s (version code %s)\n- SuSFS: %s (kernel-4.14 backport, inline hook)\n- NoMount: %s\n- Toolchain: %s" \
             "$KERNEL_SHORT" "$KERNEL_HEAD" "$KERNEL_VERSION" "$KSU_NAME" "$KSU_CODE" \
             "$SUSFS_VER" "$NOMOUNT_VER" "$TOOLCHAIN")
 
@@ -244,9 +244,9 @@ jobs:
           fi
 
           if [ "$BUILD_STATUS" = "success" ]; then
-            MSG="<b>Kernel Build Succeeded</b>%0A<b>Device:</b> Redmi Note 10 Pro (sweet)%0A<b>Base:</b> PixelOS seventeen (Android 17)%0A<b>Commit:</b> <code>${KERNEL_HEAD}</code>%0A<b>Features:</b> BakaSU + SuSFS + NoMount%0A<b>Package:</b> <code>${ZIP_NAME}</code>%0A<b>Release:</b> <a href=\"${RELEASE_URL}\">${RELEASE_TAG}</a>%0A<a href=\"${RUN_URL}\">View GitHub Run</a>"
+            MSG="<b>Kernel Build Succeeded</b>%0A<b>Device:</b> Redmi Note 10 Pro (sweet)%0A<b>Base:</b> PixelOS seventeen-qpr2 (Android 17)%0A<b>Commit:</b> <code>${KERNEL_HEAD}</code>%0A<b>Features:</b> BakaSU + SuSFS + NoMount%0A<b>Package:</b> <code>${ZIP_NAME}</code>%0A<b>Release:</b> <a href=\"${RELEASE_URL}\">${RELEASE_TAG}</a>%0A<a href=\"${RUN_URL}\">View GitHub Run</a>"
           else
-            MSG="<b>Kernel Build Failed</b>%0A<b>Device:</b> Redmi Note 10 Pro (sweet)%0A<b>Base:</b> PixelOS seventeen%0A<b>Status:</b> ${BUILD_STATUS}%0A<a href=\"${RUN_URL}\">View Error Log</a>"
+            MSG="<b>Kernel Build Failed</b>%0A<b>Device:</b> Redmi Note 10 Pro (sweet)%0A<b>Base:</b> PixelOS seventeen-qpr2%0A<b>Status:</b> ${BUILD_STATUS}%0A<a href=\"${RUN_URL}\">View Error Log</a>"
           fi
 
           curl -s -X POST "https://api.telegram.org/bot${BOT_TOKEN}/sendMessage" \
