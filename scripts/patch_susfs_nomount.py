@@ -189,6 +189,59 @@ void susfs_run_sus_path_loop(void)
                 f.write(mmu_text)
             log("Patched fs/proc/task_mmu.c header for SuSFS")
 
+    # Fix fs/proc/fd.c when the SuSFS seq_show hunk does not apply.
+    # seventeen-qpr2 adds a comment after seq_printf, which breaks the hunk
+    # context; the header hunk still applies, so only the spoofing blocks
+    # below are missing and fdinfo mnt_id spoofing would silently not exist.
+    fd_path = os.path.join(kernel_dir, "fs", "proc", "fd.c")
+    if os.path.exists(fd_path):
+        with open(fd_path, "r") as f:
+            fd_text = f.read()
+        if "susfs_sus_kstat_spoof_proc_fd_seq_show(&mnt_id" not in fd_text:
+            fd_anchor = '\tseq_printf(m, "pos:\\t%lli\\nflags:\\t0%o\\nmnt_id:\\t%i\\n",'
+            fd_label_anchor = "\tshow_fd_locks(m, file, files);"
+            if fd_anchor not in fd_text or fd_label_anchor not in fd_text:
+                log("fs/proc/fd.c SuSFS seq_show blocks missing and anchors not found")
+                return 1
+            fd_blocks = """#ifdef CONFIG_KSU_SUSFS_SUS_KSTAT
+    if (susfs_is_current_app_uid()) {
+        struct inode *inode = file_inode(file);
+        bool is_fuse = false;
+        if (susfs_is_inode_sus_kstat(inode, &is_fuse)) {
+            int mnt_id = real_mount(file->f_path.mnt)->mnt_id;
+            unsigned long ino = inode->i_ino;
+            susfs_sus_kstat_spoof_proc_fd_seq_show(&mnt_id, &ino, inode->i_sb->s_dev);
+            seq_printf(m, "pos:\\t%lli\\nflags:\\t0%o\\nmnt_id:\\t%i\\n",
+                    (long long)file->f_pos, f_flags,
+                    mnt_id);
+            goto bypass_orig_flow;
+        }
+    }
+#endif // #ifdef CONFIG_KSU_SUSFS_SUS_KSTAT
+
+#ifdef CONFIG_KSU_SUSFS_SUS_MOUNT
+    if (likely(susfs_is_current_proc_umounted())) {
+        struct mount *mnt = real_mount(file->f_path.mnt);
+        if (mnt->mnt_id >= DEFAULT_KSU_MNT_ID) {
+            seq_printf(m, "pos:\\t%lli\\nflags:\\t0%o\\nmnt_id:\\t%i\\n",
+                    (long long)file->f_pos, f_flags,
+                    susfs_get_non_sus_mnt_id_from_mnt(mnt));
+            goto bypass_orig_flow;
+        }
+    }
+#endif // #ifdef CONFIG_KSU_SUSFS_SUS_MOUNT
+
+"""
+            fd_label = """#if defined(CONFIG_KSU_SUSFS_SUS_MOUNT) || defined(CONFIG_KSU_SUSFS_SUS_KSTAT)
+bypass_orig_flow:
+#endif // #if defined(CONFIG_KSU_SUSFS_SUS_MOUNT) || defined(CONFIG_KSU_SUSFS_SUS_KSTAT)
+"""
+            fd_text = fd_text.replace(fd_anchor, fd_blocks + fd_anchor, 1)
+            fd_text = fd_text.replace(fd_label_anchor, fd_label + fd_label_anchor, 1)
+            with open(fd_path, "w") as f:
+                f.write(fd_text)
+            log("Patched fs/proc/fd.c SuSFS seq_show blocks")
+
     # Clean rejects
     for root, dirs, files in os.walk(kernel_dir):
         for f in files:
