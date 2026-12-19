@@ -45,7 +45,8 @@ def replace_exact(path, old, new, label):
 
 def main():
     kernel_dir = os.getcwd()
-    wrapper_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    wrapper_dir = os.path.dirname(os.path.dirname(
+        os.path.dirname(os.path.abspath(__file__))))
     vendor_dir = os.path.join(wrapper_dir, "patches", "ln8000")
     ti_dir = os.path.join(kernel_dir, TI_DIR)
     if not os.path.isdir(ti_dir):
