@@ -74,6 +74,13 @@ jobs:
         run: |
           git clone --depth=1 -b seventeen-qpr2 https://github.com/PixelOS-Devices/android_kernel_xiaomi_sm6150.git kernel
 
+      - name: Port LN8000 Charge Pump Driver
+        run: |
+          cd kernel
+          # sweet ships with either a BQ2597x or an LN8000 charge pump;
+          # upstream only carries the BQ2597x driver.
+          python3 ../scripts/patch_ln8000.py
+
       - name: Setup BakaSU, SuSFS & NoMount
         run: |
           cd kernel
@@ -125,6 +132,7 @@ jobs:
             -e CONFIG_KSU_SUSFS_OPEN_REDIRECT \
             -e CONFIG_KSU_SUSFS_SUS_MAP \
             -e CONFIG_NOMOUNT \
+            -e CONFIG_CHARGER_LN8000 \
             -d CONFIG_HZ_100 \
             -e CONFIG_HZ_300 \
             --set-val CONFIG_HZ 300 \
@@ -139,6 +147,10 @@ jobs:
           make O=out ARCH=arm64 olddefconfig
           grep -q '^CONFIG_KALLSYMS_ALL=y$' out/.config || {
             echo "CONFIG_KALLSYMS_ALL was not enabled; BakaSU static symbol checks cannot pass."
+            exit 1
+          }
+          grep -q '^CONFIG_CHARGER_LN8000=y$' out/.config || {
+            echo "CONFIG_CHARGER_LN8000 was not enabled; LN8000 sweet units would lose fast charging."
             exit 1
           }
 
@@ -237,6 +249,7 @@ jobs:
           - BakaSU kernel root with per-app profiles and metamodule support. The manager app is not in the ZIP.
           - SUSFS path and mount hiding, kstat spoofing, uname and cmdline spoofing, sus map, and open redirect interfaces.
           - NoMount VFS path redirection compiled into the kernel.
+          - Charge pump drivers for both sweet hardware variants, TI BQ2597x and LionSemi LN8000, so USBPD fast charging works on either board.
           - BBR congestion control with \`sch_fq\`, 300 Hz tick rate, jump labels, and power-efficient workqueues.
 
           SUSFS features are kernel capabilities, not a guarantee that every app or integrity check will be bypassed.
