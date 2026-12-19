@@ -5,6 +5,8 @@ clang/
 gcc64/
 gcc32/
 kernel/
-anykernel/
+ak3/
+dist/
+release-notes.md
 out/
 __pycache__/
