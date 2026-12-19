@@ -203,9 +203,56 @@ jobs:
             TOOLCHAIN="ZyC Clang ${CLANG_VERSION} (LLVM commit unavailable)"
           fi
           KERNEL_SHORT="${KERNEL_HEAD:0:7}"
-          NOTES=$(printf "BakaSU + SuSFS + NoMount build for Redmi Note 10 Pro (sweet)\n\n- ROM: PixelOS seventeen-qpr2 (Android 17)\n- Kernel source: [PixelOS-Devices/android_kernel_xiaomi_sm6150@%s](https://github.com/PixelOS-Devices/android_kernel_xiaomi_sm6150/commit/%s)\n- Kernel version: %s\n- BakaSU: %s (version code %s)\n- SuSFS: %s (kernel-4.14 backport, inline hook)\n- NoMount: %s\n- Toolchain: %s" \
-            "$KERNEL_SHORT" "$KERNEL_HEAD" "$KERNEL_VERSION" "$KSU_NAME" "$KSU_CODE" \
-            "$SUSFS_VER" "$NOMOUNT_VER" "$TOOLCHAIN")
+          BUILD_SHORT="${GITHUB_SHA:0:7}"
+          ZIP_SHA256=$(sha256sum "$ZIP_NAME" | awk '{print $1}')
+          cat > release-notes.md <<EOF
+          ## VantomKernel for Redmi Note 10 Pro (\`sweet\`)
+
+          PixelOS \`seventeen-qpr2\` (Android 17) kernel with BakaSU root, SUSFS inline hooks, and built-in NoMount.
+
+          > [!WARNING]
+          > Only for \`sweet\` running PixelOS \`seventeen-qpr2\`. Not for MIUI/HyperOS, other Android releases, or other devices. Back up your current boot image before flashing.
+
+          ### Build
+
+          | Item | Value |
+          | --- | --- |
+          | Package | \`$ZIP_NAME\` |
+          | SHA-256 | \`$ZIP_SHA256\` |
+          | Kernel | \`$KERNEL_VERSION\` |
+          | Kernel source | [PixelOS-Devices/android_kernel_xiaomi_sm6150@$KERNEL_SHORT](https://github.com/PixelOS-Devices/android_kernel_xiaomi_sm6150/commit/$KERNEL_HEAD) (\`seventeen-qpr2\`) |
+          | Build commit | [$GITHUB_REPOSITORY@$BUILD_SHORT]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/commit/$GITHUB_SHA) |
+          | Toolchain | $TOOLCHAIN |
+
+          ### Components
+
+          | Component | Version |
+          | --- | --- |
+          | BakaSU | $KSU_NAME (version code $KSU_CODE), SUSFS inline-hook mode |
+          | SUSFS | $SUSFS_VER, kernel-4.14 backport |
+          | NoMount | $NOMOUNT_VER, built into the kernel; userspace metamodule is separate |
+
+          ### Included
+
+          - BakaSU kernel root with per-app profiles and metamodule support. The manager app is not in the ZIP.
+          - SUSFS path and mount hiding, kstat spoofing, uname and cmdline spoofing, sus map, and open redirect interfaces.
+          - NoMount VFS path redirection compiled into the kernel.
+          - BBR congestion control with \`sch_fq\`, 300 Hz tick rate, jump labels, and power-efficient workqueues.
+
+          SUSFS features are kernel capabilities, not a guarantee that every app or integrity check will be bypassed.
+
+          ### Install
+
+          1. Confirm the device is a Redmi Note 10 Pro (\`sweet\`) running PixelOS \`seventeen-qpr2\`.
+          2. Back up the current boot image.
+          3. Flash the ZIP from a compatible custom recovery and reboot.
+          4. Install a [BakaSU Manager](https://github.com/Baka-SU/BakaSU/releases) compatible with the BakaSU version above, then verify root access.
+          5. Optional: install the [NoMount metamodule](https://github.com/maxsteeel/nomount/releases) matching the NoMount version above through BakaSU Manager.
+
+          The ZIP contains the kernel only. It does not install a ROM, vendor image, recovery, or BakaSU Manager. If the device does not boot, restore the backed-up boot image from recovery or fastboot.
+
+          Full feature and compatibility notes: [README]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/main/README.md)
+          EOF
 
           if gh release view "$TAG" >/dev/null 2>&1; then
             # Remove legacy checksum assets from this tag when rerunning it.
@@ -214,11 +261,11 @@ jobs:
               gh release delete-asset "$TAG" "$asset" --yes
             done < <(gh release view "$TAG" --json assets --jq '.assets[].name | select(endswith(".sha256"))')
             gh release upload "$TAG" "$ZIP_NAME" --clobber
-            gh release edit "$TAG" --notes "$NOTES"
+            gh release edit "$TAG" --notes-file release-notes.md
           else
             gh release create "$TAG" "$ZIP_NAME" \
               --title "$TAG" \
-              --notes "$NOTES"
+              --notes-file release-notes.md
           fi
 
   notify:
