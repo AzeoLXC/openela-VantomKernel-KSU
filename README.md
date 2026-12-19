@@ -61,7 +61,7 @@ If the device fails to boot, restore the saved boot image using recovery or fast
 
 ## Releases
 
-Each release contains one flashable kernel ZIP. The release notes identify the PixelOS kernel commit and report the kernel release string, BakaSU version, SUSFS version, NoMount version, and Clang/LLVM revision when available. The ZIP filename includes the build time in Jakarta time:
+Each release contains one flashable kernel ZIP. The release notes state the target device and ROM, list the package SHA-256, kernel source and build commits, kernel release string, BakaSU, SUSFS, and NoMount versions, and Clang/LLVM revision when available, and repeat the install steps. The ZIP filename includes the build time in Jakarta time:
 
 ```text
 PixelOS-sweet-BakaSU-SuSFS-NoMount-YYYYMMDD_HHMM.zip
