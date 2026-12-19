@@ -1,6 +1,6 @@
 # VantomKernel — PixelOS for Redmi Note 10 Pro (`sweet`)
 
-VantomKernel is a Linux 4.14 kernel build for the Redmi Note 10 Pro (`sweet`) running PixelOS `seventeen`. It combines the PixelOS device kernel with BakaSU root management, a kernel-side SUSFS backport, and built-in NoMount support.
+VantomKernel is a Linux 4.14 kernel build for the Redmi Note 10 Pro (`sweet`) running PixelOS `seventeen-qpr2`. It combines the PixelOS device kernel with BakaSU root management, a kernel-side SUSFS backport, and built-in NoMount support.
 
 This build is device and ROM specific. The installer checks for the `sweet` codename. Do not flash it on another device or treat it as a generic kernel for other ROMs.
 
@@ -40,7 +40,7 @@ The build enables BBR congestion control with `sch_fq`, sets the kernel tick rat
 | Item | Target |
 | --- | --- |
 | Device | Xiaomi Redmi Note 10 Pro, codename `sweet` |
-| ROM | PixelOS `seventeen` |
+| ROM | PixelOS `seventeen-qpr2` |
 | Kernel base | PixelOS `android_kernel_xiaomi_sm6150`, Linux 4.14 |
 | Root implementation | BakaSU, SUSFS inline-hook mode |
 | NoMount | Built-in kernel subsystem; install its userspace metamodule separately |
