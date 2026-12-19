@@ -851,11 +851,12 @@ static int psy_chg_get_ti_fault_status(struct ln8000_info *info)
              (info->tbus_tbat_fault << BUS_THERM_FAULT_SHIFT) | 
              (info->tdie_fault << DIE_THERM_FAULT_SHIFT));
 
-    if (info->volt_qual == 0) {
-        fault  |= ((1 << BAT_OVP_FAULT_SHIFT) | 
-                   (1 << BUS_OVP_FAULT_SHIFT));
-    }
-
+    /*
+     * Do not synthesize OVP faults from volt_qual: it also clears on
+     * undervoltage status bits while the bus is still at 5 V, which
+     * would stop the QC3 state machine before it can raise the bus.
+     * Real overvoltage is already reported via vbat_ov/vbus_ov above.
+     */
     if (fault) {
         ln_info("fault=0x%x\n", fault);
     }
@@ -952,7 +953,7 @@ static int ln8000_charger_get_property(struct power_supply *psy,
         }
         break;
     case POWER_SUPPLY_PROP_MODEL_NAME:
-        val->strval = "bq2597x-standalone";
+        val->strval = "ln8000";
         break;
     default:
         return -EINVAL;
