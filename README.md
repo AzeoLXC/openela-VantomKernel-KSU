@@ -1,13 +1,15 @@
 # VantomKernel for Redmi Note 10 Pro (`sweet`)
 
 VantomKernel is a custom kernel for the Redmi Note 10 Pro (`sweet`)
-running PixelOS `seventeen-qpr2`. It takes the PixelOS kernel and adds
+running PixelOS Android 17. It takes the PixelOS kernel and adds
 BakaSU root, SUSFS hiding features, and NoMount support, all in one
-flashable ZIP.
+flashable ZIP. Each release ships two variants, one for the
+`seventeen` branch and one for `seventeen-qpr2`, so flash the ZIP
+that matches your ROM.
 
 > [!WARNING]
-> This is built for one phone and one ROM: `sweet` on PixelOS
-> `seventeen-qpr2`. Please don't flash it on MIUI/HyperOS, another
+> This is built for one phone and one ROM family: `sweet` on PixelOS
+> Android 17. Please don't flash it on MIUI/HyperOS, another
 > Android version, or a different phone, even if the specs look similar.
 
 ## Is this the right kernel for you?
@@ -15,7 +17,7 @@ flashable ZIP.
 Quick checklist before you download anything:
 
 - **Your phone:** Xiaomi Redmi Note 10 Pro, codename `sweet`
-- **Your ROM:** PixelOS `seventeen-qpr2` (Android 17)
+- **Your ROM:** PixelOS `seventeen` or `seventeen-qpr2` (Android 17)
 - **You want:** BakaSU root, SUSFS features, and NoMount in one package
 
 If any of that doesn't match your setup, this isn't the build for you.
@@ -99,7 +101,8 @@ Take two minutes to get ready. It saves a lot of headaches later.
 ## How to install
 
 1. Confirm your phone is a Redmi Note 10 Pro (`sweet`) running
-   PixelOS `seventeen-qpr2`.
+   PixelOS Android 17, and pick the ZIP for your branch:
+   `seventeen` or `seventeen-qpr2`.
 2. Reboot into your custom recovery and flash the ZIP.
 3. Reboot, then install the matching BakaSU Manager.
 4. Open the manager and confirm root is working.
@@ -129,7 +132,8 @@ Don't panic, and don't start flashing random files.
 
 New builds are published on the
 [Releases page](https://github.com/AzeoLXC/openela-VantomKernel-KSU/releases).
-Each release has one flashable ZIP, and the notes tell you exactly
+Each release has two flashable ZIPs, one per PixelOS branch, and
+the notes tell you exactly
 what's inside: the target phone and ROM, the package SHA-256, the
 kernel source and build commits, and the BakaSU, SUSFS, and NoMount
 versions, plus the install steps.
@@ -137,7 +141,8 @@ versions, plus the install steps.
 ZIP names include the build date and time in Jakarta time, like this:
 
 ```text
-PixelOS-sweet-BakaSU-SuSFS-NoMount-YYYYMMDD_HHMM.zip
+PixelOS-sweet-seventeen-BakaSU-SuSFS-NoMount-YYYYMMDD_HHMM.zip
+PixelOS-sweet-seventeen-qpr2-BakaSU-SuSFS-NoMount-YYYYMMDD_HHMM.zip
 ```
 
 ## Credits and links
