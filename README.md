@@ -60,6 +60,17 @@ through BakaSU Manager and follow NoMount's setup guide. Use the version
 listed in the release notes, and give your important modules a quick
 check after you set it up.
 
+### Fast charging on both hardware variants
+
+Redmi Note 10 Pro units ship with one of two charge pump chips,
+depending on the production batch: a TI BQ2597x or a LionSemi LN8000.
+The PixelOS kernel source only carries the BQ2597x driver, which
+leaves LN8000 units with broken, connect-and-drop fast charging.
+
+This kernel includes both drivers, so USBPD fast charging works
+whichever chip your phone has. You don't need to check which one
+you've got or change any setting.
+
 ### Small tuning touches
 
 The build also turns on a few sensible defaults: BBR, which helps
